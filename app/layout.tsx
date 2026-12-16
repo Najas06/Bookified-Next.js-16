@@ -1,5 +1,8 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import { shadcn } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { IBM_Plex_Serif, Mona_Sans } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 
@@ -29,8 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className={`${ibmPlexSerif.variable} ${monaSans.variable} relative font-sans
        antialiased`}
       >
-        <Navbar />
-        {children}
+        <ClerkProvider appearance={{ theme: shadcn }}>
+          <Suspense>
+            <Navbar />
+          </Suspense>
+          {children}
+        </ClerkProvider>
       </body>
     </html>
   );
