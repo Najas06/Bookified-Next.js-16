@@ -1,8 +1,16 @@
 "use client";
+import {
+  Show,
+  SignInButton,
+  SignUpButton,
+  UserButton,
+  useUser,
+} from "@clerk/nextjs";
 import { cn } from "cn";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 const navItems = [
   { label: "Library", href: "/" },
@@ -11,6 +19,7 @@ const navItems = [
 
 const Navbar = () => {
   const pathName = usePathname();
+  const { user } = useUser();
   return (
     <header className="w-full fixed z-50 bg-('--bg-primary')">
       <div className="wrapper navbar-height py-4 flex justify-between items-center">
@@ -40,6 +49,24 @@ const Navbar = () => {
               </Link>
             );
           })}
+          <div className="flex gap-7.5 items-center">
+            <Suspense>
+              <Show when="signed-out">
+                <SignInButton mode="modal" />
+                <SignUpButton />
+              </Show>
+              <Show when="signed-in">
+                <div className="nav-user-link">
+                  <UserButton />
+                  {user?.firstName && (
+                    <Link href={"/subscriptions"} className="nav-user-name">
+                      {user.firstName}
+                    </Link>
+                  )}
+                </div>
+              </Show>
+            </Suspense>
+          </div>
         </nav>
       </div>
     </header>
