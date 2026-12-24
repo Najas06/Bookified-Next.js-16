@@ -1,14 +1,17 @@
 import BookCard from "@/components/BookCard";
 import LibraryHero from "@/components/LibraryHero";
-import { sampleBooks } from "@/lib/constants";
+import { getAllBooks } from "@/lib/actions/book.action";
+// import { sampleBooks } from "@/lib/constants";
 
-const page = () => {
+const page = async () => {
+  const bookResults = await getAllBooks();
+  const books = bookResults?.success ? (bookResults.data ?? []) : [];
   return (
     <main className="min-h-screen pb-18 pt-[var(--navbar-height)]">
       <LibraryHero />
       <div className="wrapper pt-10">
         <div className="library-books-grid">
-          {sampleBooks.map((book) => (
+          {books.map((book) => (
             <BookCard
               key={book._id}
               title={book.title}

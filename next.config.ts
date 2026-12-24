@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "covers.openlibrary.org",
       },
+      {
+        protocol: "https",
+        hostname: "hcdsh0p31pobzx9f.public.blob.vercel-storage.com",
+      },
     ],
   },
 };
