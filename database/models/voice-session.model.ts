@@ -3,7 +3,6 @@ import { model, models, Schema } from "mongoose";
 
 const VoiceSessionSchema = new Schema<IVoiceSession>(
   {
-    _id: { type: String, required: true, index: true },
     clerkId: { type: String, required: true },
     bookId: { type: Schema.Types.ObjectId, required: true, ref: "Book" },
     startedAt: { type: Date, required: true, default: Date.now },

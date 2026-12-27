@@ -4,10 +4,12 @@ import { CreateBook, TextSegment } from "@/types";
 import { generateSlug, serializeData } from "../utils";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
+import { io } from "next/cache";
 
 export const getAllBooks = async()=>{
 
   try {
+    await io();
     await connectToDatabase()
     const books = await Book.find().sort({createdAt:-1}).lean()
     return{
@@ -19,6 +21,31 @@ export const getAllBooks = async()=>{
   }
 }
 
+
+export const getBookBySlug = async (slug: string) => {
+  try {
+    await io();
+    await connectToDatabase();
+    const book = await Book.findOne({ slug }).lean();
+    if (!book) {
+      return {
+        success: false,
+        data: null,
+      };
+    }
+    return {
+      success: true,
+      data: serializeData(book),
+    };
+  } catch (error) {
+    console.error("Error fetching book by slug", error);
+    return {
+      success: false,
+      data: null,
+      error,
+    };
+  }
+};
 
 export const checkBookExists = async (title: string) => {
   try {
