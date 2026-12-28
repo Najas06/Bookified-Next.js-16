@@ -1,11 +1,12 @@
 import { auth } from "@clerk/nextjs/server";
-import { ArrowLeft, Mic, MicOff } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { getBookBySlug } from "@/lib/actions/book.action";
 import VapiControls from "@/components/VapiControls";
 
-const BookPage = async ({
+const BookContent = async ({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -30,8 +31,18 @@ const BookPage = async ({
       <Link href="/" className="back-btn-floating" aria-label="Back to library">
         <ArrowLeft className="size-5" />
       </Link>
-<VapiControls book={book}/>
+      <VapiControls book={book} />
     </main>
+  );
+};
+
+const BookPage = ({ params }: { params: Promise<{ slug: string }> }) => {
+  return (
+    <Suspense
+      fallback={<main className="book-page-container" aria-hidden="true" />}
+    >
+      <BookContent params={params} />
+    </Suspense>
   );
 };
 

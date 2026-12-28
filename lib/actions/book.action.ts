@@ -1,7 +1,7 @@
 'use server'
 import { connectToDatabase } from "@/database/mongoose";
 import { CreateBook, TextSegment } from "@/types";
-import { generateSlug, serializeData } from "../utils";
+import { escapeRegex, generateSlug, serializeData } from "../utils";
 import Book from "@/database/models/book.model";
 import BookSegment from "@/database/models/book-segment.model";
 import { io } from "next/cache";
@@ -9,7 +9,7 @@ import { io } from "next/cache";
 export const getAllBooks = async()=>{
 
   try {
-    await io();
+    //await io();
     await connectToDatabase()
     const books = await Book.find().sort({createdAt:-1}).lean()
     return{
@@ -24,7 +24,7 @@ export const getAllBooks = async()=>{
 
 export const getBookBySlug = async (slug: string) => {
   try {
-    await io();
+    //await io();
     await connectToDatabase();
     const book = await Book.findOne({ slug }).lean();
     if (!book) {
@@ -97,6 +97,75 @@ export const createBook = async (data: CreateBook) => {
   } catch (error) {
     console.log("Error creating book:", error);
     return { success: false, error: "Failed to create book" };
+  }
+};
+
+export const searchBookSegments = async (
+  bookId: string,
+  query: string,
+  limit: number = 3,
+) => {
+  try {
+    await connectToDatabase();
+
+    const trimmedQuery = query?.trim();
+    if (!bookId || !trimmedQuery) {
+      return {
+        success: false,
+        data: [],
+        error: "Book ID and query are required",
+      };
+    }
+
+    const safeLimit = Math.max(1, Math.min(limit, 10));
+
+    let segments;
+    try {
+      segments = await BookSegment.find(
+        { bookId, $text: { $search: trimmedQuery } },
+        {
+          content: 1,
+          segmentIndex: 1,
+          pageNumber: 1,
+          score: { $meta: "textScore" },
+        },
+      )
+        .sort({ score: { $meta: "textScore" } })
+        .limit(safeLimit)
+        .lean();
+    } catch (error) {
+      // Fall back to a regex search if the text index is not available
+      const message = error instanceof Error ? error.message : String(error);
+      if (!message.toLowerCase().includes("text index")) {
+        throw error;
+      }
+
+      const terms = trimmedQuery
+        .split(/\s+/)
+        .map(escapeRegex)
+        .filter(Boolean);
+
+      segments = await BookSegment.find({
+        bookId,
+        $or: terms.map((term) => ({
+          content: { $regex: term, $options: "i" },
+        })),
+      })
+        .limit(safeLimit)
+        .lean();
+    }
+
+    return {
+      success: true,
+      data: serializeData(segments),
+    };
+  } catch (error) {
+    console.error("Error searching book segments", error);
+    return {
+      success: false,
+      data: [],
+      error,
+    };
   }
 };
 
