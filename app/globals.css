@@ -200,6 +200,21 @@
   .clerk-subscriptions {
     @apply py-18 min-h-screen max-w-7xl px-5 mx-auto w-full flex flex-col pb-12 items-center container;
   }
+  .subscriptions-page {
+    @apply gap-10;
+  }
+  .subscriptions-page-header {
+    @apply flex w-full max-w-3xl flex-col items-center gap-4 text-center;
+  }
+  .subscriptions-page-description {
+    @apply max-w-2xl text-lg leading-7 text-[var(--text-secondary)];
+  }
+  .subscriptions-pricing-table {
+    @apply w-full max-w-6xl;
+  }
+  .subscriptions-pricing-fallback {
+    @apply h-96 w-full rounded-2xl bg-white shadow-[var(--shadow-soft-md)];
+  }
   .page-title {
     @apply !text-3xl font-bold text-center;
   }
