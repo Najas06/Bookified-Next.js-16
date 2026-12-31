@@ -120,7 +120,8 @@ const UploadForm = () => {
       });
 
       if (!book.success) {
-        throw new Error("Failed to create book");
+        toast.error(book.error || "Failed to create book");
+        return;
       }
 
       const segments = await saveBookSegments(book.data._id,userId,parsedPDF.content)
